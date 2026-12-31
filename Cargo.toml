@@ -1,0 +1,65 @@
+[package]
+name = "cfp"
+version = "2.5.0"
+edition = "2021"
+
+[dependencies]
+slint = { version = "1", default-features = false, features = ["std", "compat-1-2", "image-default-formats"] }
+shakmaty = { version = "0.27", features = ["variant"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+parking_lot = "0.12"
+resvg = { version = "0.49", default-features = false }
+image = { version = "0.25", default-features = false, features = ["png", "gif"] }
+zip = { version = "2", default-features = false, features = ["deflate"] }
+ureq = { version = "2", features = ["tls", "json", "proxy-from-env"] }
+
+[lib]
+path = "src/main.rs"
+crate-type = ["cdylib"]
+
+[target.'cfg(not(target_os = "android"))'.dependencies]
+slint = { version = "1", default-features = false, features = ["backend-winit", "renderer-software", "software-renderer-systemfonts"] }
+ureq = { version = "2", features = ["native-certs"] }
+
+[target.'cfg(target_os = "android")'.dependencies]
+slint = { version = "1", default-features = false, features = ["backend-android-activity-06"] }
+
+[package.metadata.android]
+package = "com.jason.cfp"
+apk_name = "CFP"
+assets = "assets"
+runtime_libs = "libs"
+build_targets = ["aarch64-linux-android"]
+
+[package.metadata.android.sdk]
+min_sdk_version = 26
+target_sdk_version = 34
+
+[[package.metadata.android.uses_permission]]
+name = "android.permission.INTERNET"
+
+[package.metadata.android.application]
+label = "CFP"
+extract_native_libs = true
+
+[package.metadata.android.application.activity]
+orientation = "sensorLandscape"
+config_changes = "orientation|keyboardHidden|screenSize"
+
+[target.'cfg(windows)'.dependencies]
+arboard = { version = "3", default-features = false }
+rfd = { version = "0.15", default-features = false }
+
+[features]
+shot = []
+
+[build-dependencies]
+slint-build = "1"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
